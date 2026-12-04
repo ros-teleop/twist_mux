@@ -90,6 +90,7 @@ class TestJoystickRelay(unittest.TestCase):
     @classmethod
     def tearDown(self):
         self.timer.destroy()
+        self.node.destroy_subscription(self.sub)
         self.executor.remove_node(self.node)
         self.executor.shutdown()
         self.exec_thread.join()
@@ -114,10 +115,11 @@ class TestJoystickRelay(unittest.TestCase):
     @classmethod
     def _reset_and_wait_twist(self):
         self.twist_msg = Twist()
-        self.current_twist = Twist()
+        self.current_twist = None
 
-        # wait until all is reset
-        while (self.current_twist.linear.x != 0.0 or
+        # wait until a reset twist is received
+        while (self.current_twist is None or
+               self.current_twist.linear.x != 0.0 or
                self.current_twist.linear.y != 0.0 or
                self.current_twist.angular.z != 0.0):
             pass
